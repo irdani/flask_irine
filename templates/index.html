@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Prediction AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 650px;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-size: 15px;
+        }
+
+        /* Result Section */
+        .result-box {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 18px;
+            animation: slideDown 0.4s ease;
+        }
+
+        .result-positive { background-color: #fee2e2; color: var(--danger-color); border: 1px solid #fecaca; }
+        .result-negative { background-color: #d1fae5; color: var(--success-color); border: 1px solid #a7f3d0; }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Form Styling */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 500px) {
+            .grid-container { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 12px 12px 38px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        button {
+            margin-top: 10px;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button i { font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <header>
+        <h2><i class="fa-solid fa-microscope"></i> Diabetes AI Predictor</h2>
+        <p>Silakan masukkan data klinis pasien di bawah ini</p>
+    </header>
+
+    {% if prediction %}
+        <div class="result-box {{ 'result-positive' if prediction == 'Diabetic' else 'result-negative' }}">
+            <i class="fa-solid {{ 'fa-circle-exclamation' if prediction == 'Diabetic' else 'fa-circle-check' }}"></i>
+            Hasil Analisis: {{ prediction }}
+        </div>
+    {% endif %}
+
+    <form method="POST" action="/predict">
+        <div class="grid-container">
+            <div class="form-group full-width">
+                <label>Pilih Model Prediksi</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-robot"></i>
+                    <select name="model">
+                        {% for m in model_names %}
+                            <option value="{{ m }}">{{ m }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Pregnancies</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-person-pregnant"></i>
+                    <input type="number" name="pregnancies" placeholder="0" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Glucose (mg/dL)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-droplet"></i>
+                    <input type="number" name="glucose" placeholder="80 - 200" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Blood Pressure</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <input type="number" name="bloodpressure" placeholder="80" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Skin Thickness (mm)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-ruler-vertical"></i>
+                    <input type="number" name="skinthickness" placeholder="20" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Insulin (mu U/ml)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-syringe"></i>
+                    <input type="number" name="insulin" placeholder="0" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>BMI</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-weight-scale"></i>
+                    <input type="number" step="any" name="bmi" placeholder="22.5" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Diabetes Pedigree</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-dna"></i>
+                    <input type="number" step="any" name="dpf" placeholder="0.47" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Usia (Tahun)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <input type="number" name="age" placeholder="25" required>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Analisis Data
+        </button>
+    </form>
+</div>
+
+</body>
+</html>
